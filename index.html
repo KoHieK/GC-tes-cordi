@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GC cordi calculator</title>
+<title>Grand Chase — Cordi Calculator</title>
 <style>
 :root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2741;--line:#2a3857;--text:#eef3ff;--muted:#9eacc8;--gold:#f0c66b;--blue:#79aaff;--green:#8ce0b2}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182747 0,#0b1020 55%);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
@@ -13,7 +13,7 @@ h1{font-size:clamp(27px,4vw,42px);margin:5px 0 4px;letter-spacing:-.04em}.sub{co
 .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:18px;align-items:start}
 .panel{background:linear-gradient(160deg,rgba(27,39,65,.97),rgba(17,26,45,.97));border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 45px #0003;overflow:hidden}
 .panelhead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-.panelhead h2{margin:0;font-size:16px}.muted{color:var(--muted)}.slots{padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.panelhead h2{margin:0;font-size:16px}.muted{color:var(--muted)}.slots{padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,auto));grid-auto-flow:column;gap:10px}
 .slot{background:#101a2e;border:1px solid #293957;border-radius:12px;padding:12px;min-width:0}
 .slot label{display:block;color:#cbd8f1;font-weight:700;margin-bottom:7px}.slot select{width:100%;background:#202d48;color:#f3f6ff;border:1px solid #3a4d70;border-radius:8px;padding:10px 9px;font:inherit;outline:none}
 .slot select:focus{border-color:var(--blue);box-shadow:0 0 0 2px #79aaff22}.itemstat{font-size:12px;color:var(--green);margin-top:7px;min-height:18px}
@@ -24,19 +24,19 @@ h1{font-size:clamp(27px,4vw,42px);margin:5px 0 4px;letter-spacing:-.04em}.sub{co
 .note{margin:14px 16px 16px;padding:11px 12px;border-radius:9px;background:#302a1d;border:1px solid #65502d;color:#e9d4a6;font-size:12px}
 .footer{color:#7f8eac;font-size:11px;margin:16px 2px}.empty{color:#aab8d2}.custom{color:var(--gold)}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.top{align-items:start;flex-direction:column}}
-@media(max-width:560px){.wrap{padding:18px 12px 35px}.slots{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding:18px 12px 35px}.slots{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><div class="wrap">
-<header class="top"><div><div class="eyebrow">Grand Chase Classic </div><h1>Cordi Calculator</h1><div class="sub">Mix equipment across seasons, preview total stats, and track set bonuses as you build your own combination.</div></div><div class="pill">SEASON 1–12 · LIVE CALCULATION</div></header>
-<div class="layout"><section class="panel"><div class="panelhead"><div><h2>Equipment Loadout</h2><div class="muted" style="font-size:12px;margin-top:3px">Choose one item for each slot. Different seasons can be mixed.</div></div><div class="actions"><button class="btn" id="clear">Clear</button></div></div><div class="slots" id="slots"></div><div class="note">Season 1 and Season 12 item data are not present in the supplied sheet tab yet. Their slots are kept available and marked as pending.</div></section>
-<aside class="panel"><div class="panelhead"><div><h2>Build Summary</h2><div class="muted" style="font-size:12px;margin-top:3px">Live totals · selected items only</div></div></div><div class="summary"><div class="statgrid" id="stats"></div><div class="sets"><h3>Season Set Effects</h3><div id="sets"></div></div></div></aside></div>
+<header class="top"><div><div class="eyebrow">Grand Chase Classic · Build Simulator</div><h1>Cordi Calculator</h1><div class="sub">Mix equipment across seasons, preview total stats, and track set bonuses as you build your own combination.</div></div><div class="pill">SEASON 2–11 · LIVE CALCULATION</div></header>
+<div class="layout"><section class="panel"><div class="panelhead"><div><h2>Equipment Loadout</h2><div class="muted" style="font-size:12px;margin-top:3px">Choose one item for each slot. Different seasons can be mixed.</div></div><div class="actions"><button class="btn" id="bestCrit">Apply Best Crit Build</button><button class="btn" id="bestCritDamage">Apply Best Crit Damage</button><button class="btn" id="clear">Clear</button></div></div><div class="slots" id="slots"></div><div class="note"><strong>Build presets:</strong> Best Crit prioritizes Critical Rate. Best Crit Damage prioritizes Critical Damage → MP Recovery → Special Attack → Damage (Attack) → Critical Rate. Both presets keep Top Season 9.</div></section>
+<aside class="panel"><div class="panelhead"><div><h2>Build Summary</h2><div class="muted" style="font-size:12px;margin-top:3px">Live totals · selected items + active set bonuses</div></div></div><div class="summary"><div class="statgrid" id="stats"></div><div class="sets"><h3>Season Set Effects</h3><div id="sets"></div></div></div></aside></div>
 <div class="footer">Prototype data source: supplied GC Information spreadsheet (Seasons 2–11). User-added Season 8 items included. Verify any missing or revised game data before relying on totals.</div>
 </div>
 <script>
 const DATA = {"seasons": {"2": {"Helmet": ["Pet MP Regen +2%", "Defence +50"], "Top": ["Absorb HP +140", "Attack +40"], "Bottom": ["HP Recovery +4%", "Max HP +40"], "Gloves": ["Critical Rate +2.5%", "Special Attack +85"], "Shoes": ["Resist Grab Damage +3%", "Special Attack +85"], "Cloak": ["MP Recovery +4%", "All Stats +17"], "Upper Head": ["MP Recovery +4%", "All Stats +17"], "Lower Head": ["Resist Special Atk. +2.5%", "HP Recovery +4%"], "Upper Ornament": ["Resist Critical Damage +3%", "Attack +40"], "Lower Ornament": ["Movement Speed +2.2%", "Max HP +40"], "Arm Ornament": ["Critical Damage +3%", "Attack +40"], "Weapon": ["Critical Damage +3%", "Hell Spear +140"]}, "3": {"Helmet": ["Max HP +40", "Absorb HP +140"], "Top": ["All Stats +17", "Attack +40"], "Bottom": ["Defence +50", "Special Attack +85"], "Gloves": ["Critical Damage +3%", "Hell Spear +140"], "Shoes": ["Resist Grab Damage +3%", "Max HP +40"], "Cloak": ["Resist Critical Damage +3%", "HP Recovery +4%"], "Upper Head": ["MP Recovery +4%", "Absorb MP +140"], "Lower Head": ["HP Recovery +4%", "All Stats +17"], "Upper Ornament": ["Critical Damage +3%", "Attack +40"], "Lower Ornament": ["Movement Speed +2.2%", "Defence +50"], "Arm Ornament": ["Hell Spear +140", "Attack +40"], "Weapon": ["All Stats +25", "Attack +40"]}, "4": {"Helmet": ["Critical Damage +3%", "Defence +50"], "Top": ["Critical Rate +3%", "Attack +40"], "Bottom": ["MP Recovery +4%", "Max HP +40"], "Gloves": ["Special Attack +85", "Attack +40"], "Shoes": ["Movement Speed +2.2%", "Defence +50"], "Cloak": ["HP Recovery +4%", "All Stats +17"], "Upper Head": ["Resist Special Atk. +2.5%", "HP Recovery +4%"], "Lower Head": ["Critical Rate +3%", "Max HP +40"], "Upper Ornament": ["Attack +40", "Absorb MP +140"], "Lower Ornament": ["Hell Spear +140", "Pet MP Regen +2%"], "Arm Ornament": ["Special Attack +85", "Absorb HP +140"], "Weapon": ["Critical Damage +3%", "All Stats +17"]}, "5": {"Helmet": ["Critical Rate +3%", "Max HP +40"], "Top": ["Pet MP Regen +2%", "Defence +50"], "Bottom": ["Critical Damage +3%", "HP Recovery +4%"], "Gloves": ["Special Attack +85", "Attack +40"], "Shoes": ["MP Recovery +4%", "Defence +50"], "Cloak": ["Attack +40", "All Stats +17"], "Upper Head": ["Hell Spear +140", "Max HP +40"], "Lower Head": ["Special Attack +85", "Absorb HP +140"], "Upper Ornament": ["Attack +40", "Absorb MP +140"], "Lower Ornament": ["HP Recovery +4%", "All Stats +17"], "Arm Ornament": ["Critical Rate +3%", "Pet MP Regen +2%"], "Weapon": ["Critical Damage +3%", "All Stats +25"]}, "6": {"Helmet": ["Critical Damage +3%", "Defence +50"], "Top": ["All Stats +17", "Attack +40"], "Bottom": ["HP Recovery +4%", "Max HP +40"], "Gloves": ["Hell Spear +140", "Attack +40"], "Shoes": ["Movement Speed +2.2%", "Defence +50"], "Cloak": ["Critical Rate +3%", "Attack +40"], "Upper Head": ["MP Recovery +4%", "Special Attack +85"], "Lower Head": ["Absorb HP +140", "Absorb MP +140"], "Upper Ornament": ["MP Recovery +4%", "Max HP +40"], "Lower Ornament": ["Critical Rate +3%", "Special Attack +85"], "Arm Ornament": ["Pet MP Regen +2%", "HP Recovery +4%"], "Weapon": ["Critical Damage +3%", "All Stats +30"]}, "7": {"Helmet": ["Critical Damage +3%", "Defence +50"], "Top": ["Critical Damage +3%", "Hell Spear +140"], "Bottom": ["HP Recovery +4%", "Max HP +40"], "Gloves": ["Hell Spear +140", "Attack +40"], "Shoes": ["MP Recovery +4%", "All Stats +17"], "Cloak": ["Critical Rate +3%", "Attack +40"], "Upper Head": ["MP Recovery +4%", "All Stats +17"], "Lower Head": ["Absorb MP +140", "Attack +40"], "Upper Ornament": ["Critical Damage +3%", "MP Recovery +4%"], "Lower Ornament": ["Attack +40", "Defence +50"], "Arm Ornament": ["Pet MP Regen +2%", "HP Recovery +4%"], "Weapon": ["Critical Rate +3%", "All Stats +30"]}, "8": {"Helmet": ["Defence +50", "Absorb MP +140"], "Top": ["Max HP +40", "Absorb HP +140"], "Bottom": ["MP Recovery +4%", "All Stats +17"], "Gloves": ["Critical Rate +2.5%", "Special Attack +85"], "Shoes": ["Critical Damage +3%", "Movement Speed +2.2%"], "Cloak": ["Pet MP Regen +2%", "Max HP +40"], "Upper Head": ["MP Recovery +4%", "Absorb HP +140"], "Lower Head": ["Critical Rate +3%", "Attack +40"], "Upper Ornament": ["Hell Spear +140", "Movement Speed +2.2%"], "Lower Ornament": ["Hell Spear +140", "HP Recovery +4%"], "Arm Ornament": ["Critical Damage +3%", "All Stats +17"], "Weapon": ["Attack +40", "All Stats +30"]}, "9": {"Helmet": ["Max HP +40", "Absorb HP +140"], "Top": ["Critical Rate +3%", "Attack +40"], "Bottom": ["Movement Speed +2.2%", "Special Attack +85"], "Gloves": ["Pet MP Regen +2%", "Special Attack +85"], "Shoes": ["MP Recovery +4%", "Attack +40"], "Cloak": ["Max HP +40", "Absorb MP +140"], "Upper Head": ["Critical Damage +3%", "Attack +40"], "Lower Head": ["Critical Rate +3%", "Attack +40"], "Upper Ornament": ["Critical Damage +3%", "MP Recovery +4%"], "Lower Ornament": ["HP Recovery +4%", "All Stats +17"], "Arm Ornament": ["Hell Spear +140", "Defence +50"], "Weapon": ["Critical Damage +3%", "Special Attack +85"]}, "10": {"Helmet": ["Critical Rate +3%", "Max HP +40"], "Top": ["Absorb HP +140", "Special Attack +85"], "Bottom": ["HP Recovery +4%", "Special Attack +85"], "Gloves": ["Critical Rate +2.5%", "Attack +40"], "Shoes": ["Movement Speed +2.2%", "Attack +40"], "Cloak": ["Critical Damage +3%", "MP Recovery +4%"], "Upper Head": ["Critical Rate +3%", "Attack +40"], "Lower Head": ["Critical Damage +3%", "Special Attack +85"], "Upper Ornament": ["Hell Spear +140", "MP Recovery +4%"], "Lower Ornament": ["Critical Damage +3%", "Attack +40"], "Arm Ornament": ["Critical Rate +3%", "Defence +50"], "Weapon": ["Critical Damage +3%", "All Stats +30"]}, "11": {"Helmet": ["Critical Rate +3%", "Max HP +40"], "Top": ["Critical Damage +3%", "Hell Spear +140"], "Bottom": ["Critical Rate +3%", "Movement Speed +2.2%"], "Gloves": ["Critical Damage +3%", "All Stats +17"], "Shoes": ["Special Attack +85", "Defence +50"], "Cloak": ["MP Recovery +4%", "Attack +40"], "Upper Head": ["Critical Rate +3%", "Attack +40"], "Lower Head": ["Critical Damage +3%", "Attack +40"], "Upper Ornament": ["Critical Damage +3%", "MP Recovery +4%"], "Lower Ornament": ["Critical Rate +3%", "Special Attack +85"], "Arm Ornament": ["Critical Damage +3%", "HP Recovery +4%"], "Weapon": ["Attack +40", "All Stats +30"]}}, "sets": {"2": {"4": ["Resist Critical Damage +10%"], "8": ["Attack +100"], "10": ["Special Attack +300"], "12": ["Hell Spear +500", "All Stats +70"]}, "3": {"4": ["Special Attack +250"], "8": ["Hell Spear +400"], "10": ["Attack +150"], "12": ["Critical Damage +10%", "All Stats +70"]}, "4": {"4": ["Attack +100"], "8": ["Special Attack +250"], "10": ["Hell Spear +500"], "12": ["Critical Damage +10%", "All Stats +80"]}, "5": {"4": ["Hell Spear +300"], "8": ["Special Attack +250"], "10": ["Attack +200"], "12": ["Critical Damage +10%", "All Stats +85"]}, "6": {"4": ["Special Attack +165", "Taint Resistance +5%"], "8": ["Attack +150", "Taint Resistance +5%"], "10": ["Critical Damage +8%", "Taint Resistance +5%"], "12": ["Hell Spear +700", "Taint Resistance +5%"]}, "7": {"4": ["Special Attack +215", "Taint Resistance +2.5%"], "8": ["MP Recovery +5%", "Taint Resistance +2.5%"], "10": ["Attack +400", "Taint Resistance +2.5%"], "12": ["Critical Rate +3%", "Taint Resistance +2.5%"]}, "8": {"4": ["Critical Damage +6%", "Taint Resistance +2.5%"], "8": ["Pet MP Regen +8%", "Taint Resistance +2.5%"], "10": ["Special Attack +700", "Taint Resistance +2.5%"], "12": ["Critical Rate +3%", "Taint Resistance +2.5%"]}, "9": {"4": ["Attack +300", "Taint Resistance +2.5%"], "8": ["Special Attack +400", "Taint Resistance +2.5%"], "10": ["MP Recovery +5%", "Taint Resistance +2.5%"], "12": ["Critical Damage +10%", "Taint Resistance +2.5%"]}, "10": {"4": ["Critical Rate +2%", "Taint Resistance +2.5%"], "8": ["MP Recovery +5%", "Taint Resistance +2.5%"], "10": ["Attack +400", "Taint Resistance +2.5%"], "12": ["Critical Damage +10%", "Taint Resistance +2.5%"]}, "11": {"4": ["Attack +400", "Taint Resistance +2.5%"], "8": ["MP Recovery +5%", "Taint Resistance +2.5%"], "10": ["Critical Rate +1%", "Taint Resistance +2.5%"], "12": ["Critical Damage +8%", "Special Attack +400"]}}};
-const SLOT_NAMES = ["Helmet","Top","Bottom","Gloves","Shoes","Cloak","Upper Head","Lower Head","Upper Ornament","Lower Ornament","Arm Ornament","Weapon"];
+const SLOT_NAMES = ["Helmet","Top","Bottom","Gloves","Shoes","Cloak","Weapon","Upper Head","Lower Head","Upper Ornament","Lower Ornament","Arm Ornament"];
 const extra = {
   "Helmet": {"name":"Space Rabbit Chaser Pass S8","season":8,"stat":["Critical Damage +3%"]},
-  "Lower Ornament": {"name":"Koi Fish Chaser Pass S8","season":8,"stat":["Critical Damage +3%"]}
+  "Lower Ornament": {"name":"Koi Fish Chaser Pass S9","season":9,"stat":["Critical Damage +3%"]}
 };
 const selections = {};
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ function renderSlots(){
   itemOptions(slot).forEach(o=>{const op=document.createElement("option");op.value=o.key;op.textContent=o.name+(o.stat?" · "+o.stat:"");if(!o.stat)op.disabled=true;sel.appendChild(op)});
   sel.value=selections[slot]||"";
   const stat=document.createElement("div");stat.className="itemstat";
-  const update=()=>{selections[slot]=sel.value;const chosen=itemOptions(slot).find(x=>x.key===sel.value);stat.textContent=chosen?.stat?.join(" · ")|| (sel.value?"Data pending":"");stat.classList.toggle("custom",!!chosen?.custom);calculate()};
+  const update=()=>{selections[slot]=sel.value;const chosen=itemOptions(slot).find(x=>x.key===sel.value);stat.textContent=Array.isArray(chosen?.stat)?chosen.stat.join(" · "):(sel.value?"Data pending":"");stat.classList.toggle("custom",!!chosen?.custom);calculate()};
   sel.addEventListener("change",update);card.appendChild(sel);card.appendChild(stat);
   if(sel.value)update();else stat.textContent="No item selected";
   root.appendChild(card);
@@ -97,12 +97,36 @@ function calculate(){
   ["Resist Critical Damage%","Resist Critical Damage"],["Resist Special Atk.%","Resist Special Atk."],
   ["Taint Resistance%","Taint Resistance"]
  ];
- $("stats").innerHTML=allStats.map(([key,label])=>{
-  const percent=key.endsWith("%");
-  return `<div class="stat"><div class="statname">${label}${percent?" (%)":""}</div><div class="statval">${fmt(total[key]||0,percent)}</div></div>`;
- }).join("");
+ const alwaysShow=new Set(["Critical Rate%","Critical Damage%","Attack","Special Attack","MP Recovery%"]);
+ $("stats").innerHTML=allStats
+  .filter(([key])=>alwaysShow.has(key)||(total[key]||0)!==0)
+  .map(([key,label])=>{
+   const percent=key.endsWith("%");
+   return `<div class="stat"><div class="statname">${label}${percent?" (%)":""}</div><div class="statval">${fmt(total[key]||0,percent)}</div></div>`;
+  }).join("");
  $("sets").innerHTML=rows.length?rows.map(r=>`<div class="setrow active"><div><strong>Season ${r.season} · ${r.threshold} pieces</strong><small>${r.effect.join(" · ")}</small></div><div class="setcount">ACTIVE</div></div>`).join(""):'<div class="empty">No set bonus active yet. Choose 4 or more items from the same season.</div>';
 }
+const bestCritDamageBuild = {
+ "Helmet":"custom","Top":"s11","Bottom":"s8","Gloves":"s11",
+ "Shoes":"s8","Cloak":"s10","Upper Head":"s9","Lower Head":"s10",
+ "Upper Ornament":"s9","Lower Ornament":"custom","Arm Ornament":"s8","Weapon":"s9"
+};
+Object.assign(selections,bestCritDamageBuild);
+$("bestCritDamage").addEventListener("click",()=>{
+ Object.keys(bestCritDamageBuild).forEach(slot=>selections[slot]=bestCritDamageBuild[slot]);
+ renderSlots();
+ calculate();
+});
+const bestCritBuild = {
+ "Helmet":"s10","Top":"s9","Bottom":"s11","Gloves":"s10",
+ "Shoes":"s9","Cloak":"s7","Upper Head":"s10","Lower Head":"s9",
+ "Upper Ornament":"s9","Lower Ornament":"s6","Arm Ornament":"s10","Weapon":"s7"
+};
+$("bestCrit").addEventListener("click",()=>{
+ Object.keys(bestCritBuild).forEach(slot=>selections[slot]=bestCritBuild[slot]);
+ renderSlots();
+ calculate();
+});
 $("clear").addEventListener("click",()=>{Object.keys(selections).forEach(k=>delete selections[k]);renderSlots();calculate()});
 renderSlots();calculate();
 </script></body></html>
